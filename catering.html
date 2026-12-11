@@ -24,7 +24,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,400;0,500;0,600;1,500&family=Work+Sans:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=20261106">
+<link rel="stylesheet" href="css/style.css?v=20261211">
 </head>
 <body>
 
@@ -108,7 +108,11 @@
 
       <h3 style="margin:36px 0 6px;">A taste of what we serve</h3>
       <p style="color:var(--ink-soft);font-size:14.5px;margin-bottom:18px;">A few dishes from recent orders — trays, soups and party favorites we can build your event menu around.</p>
-      <div class="gallery-grid" id="cateringGallery"></div>
+      <div class="gallery-carousel">
+        <button type="button" class="gallery-nav prev" aria-label="Previous photos" onclick="scrollGallery(-1)"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"></polyline></svg></button>
+        <div class="gallery-track" id="cateringGallery" tabindex="0" aria-label="Catering photos"></div>
+        <button type="button" class="gallery-nav next" aria-label="Next photos" onclick="scrollGallery(1)"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg></button>
+      </div>
 
       <h3 style="margin:20px 0 6px;">Request a catering quote</h3>
       <p style="color:var(--ink-soft);font-size:14.5px;margin-bottom:24px;">Tell us about your event and we'll build a customized quote. Requests are sent to Ennieskitchen259@gmail.com.</p>
@@ -177,12 +181,12 @@
   </div>
 </div>
 
-<script src="js/data.js?v=20261106"></script>
-<script src="js/cart.js?v=20261106"></script>
-<script src="js/nav.js?v=20261106"></script>
-<script src="js/theme.js?v=20261106"></script>
+<script src="js/data.js?v=20261211"></script>
+<script src="js/cart.js?v=20261211"></script>
+<script src="js/nav.js?v=20261211"></script>
+<script src="js/theme.js?v=20261211"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-<script src="js/reviews-config.js?v=20261106"></script>
-<script src="js/catering.js?v=20261106"></script>
+<script src="js/reviews-config.js?v=20261211"></script>
+<script src="js/catering.js?v=20261211"></script>
 </body>
 </html>

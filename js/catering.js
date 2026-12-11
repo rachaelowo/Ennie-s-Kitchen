@@ -23,6 +23,47 @@ function renderCateringGallery(){
       <div class="gallery-caption">${caption}</div>
     </div>
   `).join('');
+  el.addEventListener('scroll', ()=>requestAnimationFrame(updateGalleryFocus), {passive:true});
+  el.addEventListener('click', e=>{
+    const card = e.target.closest('.gallery-item');
+    if(card && !card.classList.contains('is-active')) centerGalleryCard(card);
+  });
+  window.addEventListener('resize', updateGalleryFocus);
+  el.querySelectorAll('img').forEach(img=>img.addEventListener('error', ()=>setTimeout(updateGalleryFocus)));
+  updateGalleryFocus();
+}
+
+function galleryCards(){
+  return [...document.querySelectorAll('#cateringGallery .gallery-item')];
+}
+
+function centerGalleryCard(card){
+  const el = document.getElementById('cateringGallery');
+  el.scrollTo({left: card.offsetLeft - (el.clientWidth - card.offsetWidth)/2});
+}
+
+function scrollGallery(dir){
+  const cards = galleryCards();
+  const i = cards.findIndex(c=>c.classList.contains('is-active'));
+  const next = cards[Math.min(cards.length-1, Math.max(0, i + dir))];
+  if(next) centerGalleryCard(next);
+}
+
+// Highlight whichever card is closest to the middle of the track.
+function updateGalleryFocus(){
+  const el = document.getElementById('cateringGallery');
+  if(!el) return;
+  const cards = galleryCards();
+  if(!cards.length) return;
+  const mid = el.scrollLeft + el.clientWidth/2;
+  let best = 0;
+  cards.forEach((c,i)=>{
+    const d = Math.abs(c.offsetLeft + c.offsetWidth/2 - mid);
+    if(d < Math.abs(cards[best].offsetLeft + cards[best].offsetWidth/2 - mid)) best = i;
+  });
+  cards.forEach((c,i)=>c.classList.toggle('is-active', i===best));
+  document.querySelector('.gallery-nav.prev').disabled = best === 0;
+  document.querySelector('.gallery-nav.next').disabled = best === cards.length-1;
 }
 
 document.addEventListener('DOMContentLoaded', renderCateringGallery);

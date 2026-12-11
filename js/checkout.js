@@ -140,7 +140,13 @@ function renderCheckout(){
   const empty = document.getElementById('checkoutEmpty');
   const full = document.getElementById('checkoutFull');
   if(!empty) return;
-  if(cart.length===0){
+  const awayNote = document.getElementById('checkoutAwayNote');
+  awayNote.classList.toggle('hidden', !awayNow());
+  if(awayNow()){
+    awayNote.textContent = awayMessage();
+    empty.classList.add('hidden');
+    full.classList.add('hidden');
+  } else if(cart.length===0){
     empty.classList.remove('hidden');
     full.classList.add('hidden');
   } else {
@@ -242,6 +248,10 @@ async function submitSquarePayment(){
     alert('Please enter your name, phone number, email address and pickup date.');
     return;
   }
+  if(pickupDuringAway(date)){
+    alert(awayPickupMessage());
+    return;
+  }
 
   payBtn.disabled = true;
   status.className = 'form-status';
@@ -292,6 +302,10 @@ function sendOrderEmail(paidByCard){
     alert('Please enter your name, phone number, email address and pickup date.');
     return;
   }
+  if(pickupDuringAway(date)){
+    alert(awayPickupMessage());
+    return;
+  }
   const time = getPickupLabel();
   saveOrderRecord(paidByCard, name, phone, email, time);
   notifyBusinessOfOrder(paidByCard, name, phone, email, time);
@@ -319,6 +333,10 @@ function sendOrderWhatsApp(){
   const date = document.getElementById('coDate').value;
   if(!name || !phone || !email || !date){
     alert('Please enter your name, phone number, email address and pickup date.');
+    return;
+  }
+  if(pickupDuringAway(date)){
+    alert(awayPickupMessage());
     return;
   }
   const time = getPickupLabel();
@@ -360,6 +378,13 @@ I'll send a screenshot of my payment confirmation next.`;
 
 document.addEventListener('DOMContentLoaded', ()=>{
   setMinPickupDate();
+  const dateInput = document.getElementById('coDate');
+  if(dateInput) dateInput.addEventListener('change', ()=>{
+    if(pickupDuringAway(dateInput.value)){
+      alert(awayPickupMessage());
+      dateInput.value = '';
+    }
+  });
   renderCheckout();
   renderPickupNotes();
   try{

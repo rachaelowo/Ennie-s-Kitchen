@@ -26,6 +26,7 @@ if(!thanksgivingOpen() && cart.some(l=>l.thanksgiving)){
 }
 
 function addToCart(name, sizeLabel, price, qty, thanksgiving){
+  if(awayNow()){ alert(awayMessage()); return; }
   const existing = cart.find(l => l.name===name && l.size===sizeLabel && !!l.thanksgiving===!!thanksgiving);
   if(existing){ existing.qty += qty; }
   else{

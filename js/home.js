@@ -21,6 +21,7 @@ function renderSpreads(){
 }
 
 function addSpread(idx){
+  if(awayNow()){ alert(awayMessage()); return; }
   SPREADS[idx].items.forEach(i=>{
     addToCartQuiet(i.name, i.size, i.price, 1);
   });

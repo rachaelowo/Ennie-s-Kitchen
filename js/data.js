@@ -43,7 +43,7 @@ const MENU = [
   {name:"Meat Pie", cat:"Small Chops", sizes:[["12 Pieces",30]]},
   {name:"Large Meat Pie", cat:"Small Chops", sizes:[["12 Pieces",48]]},
   {name:"Samosa", cat:"Small Chops", sizes:[["12 Pieces",30]]},
-  {name:"Fish Roll", cat:"Small Chops", sizes:[["12 Pieces",30]]},
+  {name:"Fish Roll", cat:"Small Chops", sizes:[["12 Pieces",48]]},
   {name:"Chapman", cat:"Drinks", sizes:[["12 x 12oz",48],["12 x 16oz",60]]},
 ];
 
@@ -60,6 +60,16 @@ const THANKSGIVING = {
   pickupDate:"2026-11-26",
   soldOut:false,             // flip to true to close ordering early once at capacity
 };
+
+/* ---------------- AWAY (ordering paused) ----------------
+   Fill in both dates to pause orders for a break; set back to null
+   when no break is coming up. Pacific time.
+   closedFrom: first day with no pickups
+   reopensOn:  first day we're back — ordering resumes that day
+   Orders need 24hrs notice, so ordering pauses the day before closedFrom
+   (the last pickup day). Until then the site shows a heads-up banner and
+   won't accept a pickup date inside the closed range. */
+const AWAY = {closedFrom:"2026-12-25", reopensOn:"2027-02-23"};
 
 /* Thanksgiving menu items reuse the regular menu's sizes and prices.
    `img` points variants at the closest regular dish photo. */
@@ -94,6 +104,27 @@ function todayPacific(){
 function promoActive(){ return todayPacific() <= PROMO.endsOn; }
 function thanksgivingOpen(){ return !THANKSGIVING.soldOut && todayPacific() <= THANKSGIVING.ordersCloseOn; }
 
+function awaySet(){ return !!(AWAY.closedFrom && AWAY.reopensOn); }
+function addDays(iso, n){
+  const d = new Date(iso + 'T00:00:00');
+  d.setDate(d.getDate() + n);
+  return d.toLocaleDateString('en-CA');
+}
+function awayNow(){
+  const t = todayPacific();
+  return awaySet() && t >= addDays(AWAY.closedFrom, -1) && t < AWAY.reopensOn;
+}
+function pickupDuringAway(date){
+  return awaySet() && date >= AWAY.closedFrom && date < AWAY.reopensOn;
+}
+function lastPickupBeforeAway(){ return shortDate(addDays(AWAY.closedFrom, -1)); }
+function awayMessage(){
+  return `We're on a short break and not taking orders right now — ordering reopens ${shortDate(AWAY.reopensOn)}. Thank you for your patience!`;
+}
+function awayPickupMessage(){
+  return `We're closed for pickups from ${shortDate(AWAY.closedFrom)} until ${shortDate(AWAY.reopensOn)}. Please choose a pickup date on or before ${lastPickupBeforeAway()}, or order again once we reopen.`;
+}
+
 function shortDate(iso){
   return new Date(iso + 'T00:00:00').toLocaleDateString('en-US', {month:'short', day:'numeric'});
 }
@@ -110,6 +141,30 @@ function renderPromoBanner(){
   main.prepend(banner);
 }
 document.addEventListener('DOMContentLoaded', renderPromoBanner);
+
+function renderAwayBanner(){
+  const main = document.getElementById('mainContent');
+  if(!main || !awaySet() || todayPacific() >= AWAY.reopensOn) return;
+  const away = awayNow();
+  const banner = document.createElement('div');
+  banner.className = 'away-banner';
+  banner.setAttribute('role', 'status');
+  banner.innerHTML = `
+    <div class="away-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8h1a4 4 0 0 1 0 8h-1"></path><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"></path><line x1="6" y1="1" x2="6" y2="4"></line><line x1="10" y1="1" x2="10" y2="4"></line><line x1="14" y1="1" x2="14" y2="4"></line></svg></div>
+    <div class="away-text">
+      <p class="away-title">${away ? "We're on a break — ordering is paused" : "Heads up: we're taking a break"}</p>
+      <p class="away-sub">${away
+        ? `Thank you for your patience! Orders reopen <b>${shortDate(AWAY.reopensOn)}</b>.`
+        : `Get your orders in by <b>${shortDate(addDays(AWAY.closedFrom, -2))}</b> — we're closed from ${shortDate(AWAY.closedFrom)} and back ${shortDate(AWAY.reopensOn)}.`}</p>
+    </div>
+    <div class="away-dates">
+      ${away ? '' : `<span class="away-chip"><small>Last pickup</small>${lastPickupBeforeAway()}</span>`}
+      <span class="away-chip"><small>Ordering reopens</small>${shortDate(AWAY.reopensOn)}</span>
+    </div>`;
+  main.prepend(banner);
+}
+// Runs after the promo banner, so it sits on top.
+document.addEventListener('DOMContentLoaded', renderAwayBanner);
 
 /* ---------------- QUICK-START SPREADS ---------------- */
 const SPREADS = [
