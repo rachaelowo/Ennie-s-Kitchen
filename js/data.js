@@ -44,6 +44,9 @@ const MENU = [
   {name:"Large Meat Pie", cat:"Small Chops", sizes:[["12 Pieces",48]]},
   {name:"Samosa", cat:"Small Chops", sizes:[["12 Pieces",30]]},
   {name:"Fish Roll", cat:"Small Chops", sizes:[["12 Pieces",48]]},
+  // Pick-your-own mix: per-piece prices, any combination of at least minQty pieces.
+  {name:"Small Chops Mix", cat:"Small Chops", img:"Fish Roll", minQty:12,
+   mix:[["Meat Pie",2.5],["Large Meat Pie",4],["Samosa",2.5],["Fish Roll",4]]},
   {name:"Chapman", cat:"Drinks", sizes:[["12 x 12oz",48],["12 x 16oz",60]]},
 ];
 

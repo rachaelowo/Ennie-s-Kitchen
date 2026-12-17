@@ -28,13 +28,14 @@ function renderMenuList(){
   const q = searchTerm.trim().toLowerCase();
   const items = PAGE_MENU.filter(m=>
     (activeCat==="All" || m.cat===activeCat) &&
-    (!q || m.name.toLowerCase().includes(q))
+    (!q || [m.name, ...(m.mix||[]).map(p=>p[0])].some(n=>n.toLowerCase().includes(q)))
   );
   renderedItems = items;
   const emptyEl = document.getElementById('menuEmpty');
   if(emptyEl) emptyEl.classList.toggle('hidden', items.length>0);
   document.getElementById('menuList').innerHTML = items.map((m,i)=>{
     const id = 'item_'+i;
+    if(m.mix) return mixItemHtml(m, i, id);
     const sizesHtml = m.sizes.map((s,si)=>{
       const serves = servesFor(s[0]);
       return `
@@ -77,6 +78,63 @@ function renderMenuList(){
       </div>
     `;
   }).join('');
+}
+
+function mixItemHtml(m, i, id){
+  const rows = m.mix.map(([name, price], pi)=>`
+    <div class="mix-row">
+      <span>${name} <span class="size-price">${money(price)} each</span></span>
+      <div class="qty-box">
+        <button onclick="changeMixQty('${id}', ${i}, ${pi}, -1)">−</button>
+        <span id="${id}_mix_${pi}">0</span>
+        <button onclick="changeMixQty('${id}', ${i}, ${pi}, 1)">+</button>
+      </div>
+    </div>
+  `).join('');
+  return `
+    <div class="menu-item">
+      ${dishImg(m.name, i, 'menu-item-photo', m.img)}
+      <div class="menu-item-top">
+        <h4>${m.name}</h4>
+        <span class="cat-label">${m.cat}</span>
+      </div>
+      <div class="addons">Mix and match any way you like — minimum ${m.minQty} pieces in total.</div>
+      <div>${rows}</div>
+      <div class="qty-add-row">
+        <span class="mix-count" id="${id}_mixcount">0 of ${m.minQty} pieces</span>
+        <button class="add-btn" id="${id}_mixbtn" disabled onclick="addMixFromMenu('${id}', ${i})">${PLUS_ICON}Add · <span id="${id}_price">${money(0)}</span></button>
+      </div>
+    </div>
+  `;
+}
+
+function mixCounts(id, m){
+  return m.mix.map((_, pi)=>parseInt(document.getElementById(`${id}_mix_${pi}`).textContent));
+}
+
+function changeMixQty(id, itemIndex, pieceIndex, delta){
+  const m = renderedItems[itemIndex];
+  const el = document.getElementById(`${id}_mix_${pieceIndex}`);
+  el.textContent = Math.max(0, parseInt(el.textContent) + delta);
+  const counts = mixCounts(id, m);
+  const total = counts.reduce((s,n)=>s+n, 0);
+  const price = counts.reduce((s,n,pi)=>s + n*m.mix[pi][1], 0);
+  const short = m.minQty - total;
+  const countEl = document.getElementById(id+'_mixcount');
+  countEl.textContent = short > 0 ? `${total} of ${m.minQty} pieces — add ${short} more` : `${total} pieces`;
+  countEl.classList.toggle('ready', short <= 0);
+  document.getElementById(id+'_mixbtn').disabled = short > 0;
+  document.getElementById(id+'_price').textContent = money(price);
+}
+
+function addMixFromMenu(id, itemIndex){
+  const m = renderedItems[itemIndex];
+  const counts = mixCounts(id, m);
+  const total = counts.reduce((s,n)=>s+n, 0);
+  if(total < m.minQty) return;
+  const sizeLabel = m.mix.map(([name], pi)=>counts[pi] ? `${counts[pi]} ${name}` : '').filter(Boolean).join(' + ');
+  const price = counts.reduce((s,n,pi)=>s + n*m.mix[pi][1], 0);
+  addToCart(m.name, sizeLabel, price, 1, IS_THANKSGIVING_PAGE);
 }
 
 function updateItemPrice(id){
