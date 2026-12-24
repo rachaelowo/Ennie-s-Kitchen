@@ -72,7 +72,7 @@ const THANKSGIVING = {
    Orders need 24hrs notice, so ordering pauses the day before closedFrom
    (the last pickup day). Until then the site shows a heads-up banner and
    won't accept a pickup date inside the closed range. */
-const AWAY = {closedFrom:"2026-12-25", reopensOn:"2027-02-23"};
+const AWAY = {closedFrom:"2026-12-24", reopensOn:"2027-02-23"};
 
 /* Thanksgiving menu items reuse the regular menu's sizes and prices.
    `img` points variants at the closest regular dish photo. */
@@ -122,7 +122,7 @@ function pickupDuringAway(date){
 }
 function lastPickupBeforeAway(){ return shortDate(addDays(AWAY.closedFrom, -1)); }
 function awayMessage(){
-  return `We're on a short break and not taking orders right now — ordering reopens ${shortDate(AWAY.reopensOn)}. Thank you for your patience!`;
+  return `We're away right now and not taking orders. We'll be back soon — ordering reopens ${shortDate(AWAY.reopensOn)}. Thank you for your patience!`;
 }
 function awayPickupMessage(){
   return `We're closed for pickups from ${shortDate(AWAY.closedFrom)} until ${shortDate(AWAY.reopensOn)}. Please choose a pickup date on or before ${lastPickupBeforeAway()}, or order again once we reopen.`;
@@ -155,9 +155,9 @@ function renderAwayBanner(){
   banner.innerHTML = `
     <div class="away-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8h1a4 4 0 0 1 0 8h-1"></path><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"></path><line x1="6" y1="1" x2="6" y2="4"></line><line x1="10" y1="1" x2="10" y2="4"></line><line x1="14" y1="1" x2="14" y2="4"></line></svg></div>
     <div class="away-text">
-      <p class="away-title">${away ? "We're on a break — ordering is paused" : "Heads up: we're taking a break"}</p>
+      <p class="away-title">${away ? "We're away right now — we'll be back soon!" : "Heads up: we're taking a break"}</p>
       <p class="away-sub">${away
-        ? `Thank you for your patience! Orders reopen <b>${shortDate(AWAY.reopensOn)}</b>.`
+        ? `Ordering is paused for now. We're back <b>${shortDate(AWAY.reopensOn)}</b> — thank you for your patience!`
         : `Get your orders in by <b>${shortDate(addDays(AWAY.closedFrom, -2))}</b> — we're closed from ${shortDate(AWAY.closedFrom)} and back ${shortDate(AWAY.reopensOn)}.`}</p>
     </div>
     <div class="away-dates">
